@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean &amp; Brew — Telegram-бот для SQL-звітів · Кейс</title>
+<meta name="description" content="Кейс: Telegram-бот поверх PostgreSQL для мережі кав’ярень. Шість звітів із графіками та Excel, розсилка за розкладом, розумні сповіщення, ролі власника й менеджера, три мови.">
+<link rel="canonical" href="https://kislxta.github.io/bean-brew-telegram-bot/uk/">
+<link rel="alternate" hreflang="en" href="https://kislxta.github.io/bean-brew-telegram-bot/en/">
+<link rel="alternate" hreflang="uk" href="https://kislxta.github.io/bean-brew-telegram-bot/uk/">
+<link rel="alternate" hreflang="ru" href="https://kislxta.github.io/bean-brew-telegram-bot/ru/">
+<link rel="alternate" hreflang="x-default" href="https://kislxta.github.io/bean-brew-telegram-bot/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bean &amp; Brew — Telegram-бот для SQL-звітів · Кейс">
+<meta property="og:description" content="Кейс: Telegram-бот поверх PostgreSQL для мережі кав’ярень. Шість звітів із графіками та Excel, розсилка за розкладом, розумні сповіщення, ролі власника й менеджера, три мови.">
+<meta property="og:url" content="https://kislxta.github.io/bean-brew-telegram-bot/uk/">
+<meta property="og:image" content="https://kislxta.github.io/bean-brew-telegram-bot/assets/media/uk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="uk_UA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EAF3FC">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">До змісту</a>
+<div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<header class="header">
+  <div class="wrap header__row">
+    <a class="logo" href="./" aria-label="Bean &amp; Brew">
+      <img src="../assets/favicon.svg" width="36" height="36" alt="">
+      <span>Bean <i>&amp;</i> Brew</span>
+    </a>
+    <nav class="nav"><ul><li><a href="#task">Задача</a></li><li><a href="#solution">Рішення</a></li><li><a href="#demo">Демо</a></li><li><a href="#architecture">Архітектура</a></li><li><a href="#database">База</a></li><li><a href="#result">Результат</a></li></ul></nav>
+    <nav class="langs" aria-label="Мова сторінки"><a href="../en/" hreflang="en" lang="en" data-lang="en">EN</a><a href="../uk/" hreflang="uk" lang="uk" aria-current="page" data-lang="uk">UK</a><a href="../ru/" hreflang="ru" lang="ru" data-lang="ru">RU</a></nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Кейс · Python · PostgreSQL · Telegram</p>
+        <h1>Звіти про продажі мережі кав’ярень просто в Telegram</h1>
+        <p class="lead">Бот поверх бази PostgreSQL. Власник одним натисканням бачить виторг, топ товарів і залишки, щоранку отримує звіт, а якщо щось іде не так — сповіщення. Менеджер бачить лише свою кав’ярню.</p>
+        <div class="cta">
+          <a class="btn btn--primary" href="#demo">▶ Дивитися демо</a>
+          <a class="btn btn--ghost" href="#architecture">Як це влаштовано</a>
+          <a class="btn btn--contact" href="https://www.upwork.com/freelancers/~0134814cbc7f4d87c8" target="_blank" rel="noopener">Зв’язатися для замовлення ↗</a>
+        </div>
+        <dl class="facts"><div><dt>6</dt><dd>звітів одним натисканням</dd></div><div><dt>3</dt><dd>правила сповіщень</dd></div><div><dt>×46</dt><dd>швидший ключовий запит</dd></div><div><dt>3</dt><dd>мови: EN, UK, RU</dd></div></dl>
+      </div>
+      <figure class="hero__media">
+        <div class="device">
+          <video class="hero__video" src="../assets/media/uk/hero-loop.mp4" poster="../assets/media/uk/hero-poster.webp" width="720" height="900"
+            autoplay muted loop playsinline preload="metadata" aria-label="Короткий фрагмент демо-ролика: меню, живий виторг і пікові години"></video>
+        </div>
+        <figcaption class="badge">Демо-проєкт: мережа кав’ярень і дані вигадані</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="task" aria-labelledby="task-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="task-title"><span class="num">1</span>Задача</h2>
+        <p class="lead">Bean &amp; Brew — мережа з трьох кав’ярень в одному місті. Усі продажі й залишки зберігаються в базі PostgreSQL, але щоб побачити цифри, комусь доводилося писати SQL або вивантажувати таблиці вручну.</p>
+      </div>
+      <ul class="checks"><li>Бачити виторг, топ товарів, середній чек і пікові години без SQL і без ноутбука.</li><li>Щоранку отримувати підсумки вчорашнього дня, а щопонеділка — підсумки тижня.</li><li>Одразу дізнаватися про проблеми: закінчується товар, падає виторг, у кав’ярні немає продажів.</li><li>Дати кожному менеджеру доступ лише до його кав’ярні.</li><li>Захистити базу: жодних довільних запитів із чату.</li><li>Працювати англійською, українською та російською.</li></ul>
+    </div>
+  </section>
+
+  <section class="section" id="solution" aria-labelledby="solution-title">
+    <div class="wrap">
+      <h2 id="solution-title"><span class="num">2</span>Рішення</h2>
+      <p class="lead narrow">Telegram-бот на Python. Бізнес-логіку винесено в окреме ядро, яке нічого не знає про Telegram, тож ті самі звіти згодом можна під’єднати до іншого месенджера.</p>
+      <div class="features"><article class="feature"><span class="feature__icon" aria-hidden="true">📊</span><h3>6 звітів</h3><p>Виторг за день, тиждень або місяць, топ-10 товарів, середній чек, продажі по годинах, порівняння точок і залишки. Періоди рахуються в часовому поясі бізнесу.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">📈</span><h3>Графіки та Excel</h3><p>До продажів по годинах і порівняння точок додається графік. Будь-який звіт можна завантажити в .xlsx: оформлена таблиця й нативний графік Excel.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">⏰</span><h3>Розсилка за розкладом</h3><p>Щодня о 09:00 — підсумки вчорашнього дня, щопонеділка — минулий тиждень із графіком. Час і часовий пояс беруться з налаштувань бізнесу.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">🔔</span><h3>Розумні сповіщення</h3><p>Залишок нижче мінімуму, виторг на 30% нижчий за норму для цієї години й дня тижня, дві години без продажів. Перевірка кожні 15 хвилин, без повторів.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">🔐</span><h3>Ролі та доступ</h3><p>Лише білий список. Власник бачить усі кав’ярні й керує користувачами через /users, менеджер — тільки свою. Фільтр працює в ядрі, а не лише в кнопках.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">🌍</span><h3>Три мови</h3><p>Англійська, українська й російська. Мова береться з налаштувань Telegram, змінити її можна командою /lang. Назви товарів і формат чисел змінюються разом із нею.</p></article></div>
+      <h3 class="sub">Екрани</h3>
+      <p class="muted">Кадри з демо-ролика. Натисніть на екран, щоб збільшити.</p>
+      <ul class="shots"><li><button class="shot" type="button" data-full="../assets/media/uk/01_menu.webp" data-caption="Головне меню: будь-який звіт за два натискання" aria-label="Збільшити: Головне меню: будь-який звіт за два натискання"><img src="../assets/media/uk/01_menu-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Головне меню: будь-який звіт за два натискання"></button><p>Головне меню: будь-який звіт за два натискання</p></li><li><button class="shot" type="button" data-full="../assets/media/uk/02_live_revenue.webp" data-caption="Виторг за сьогодні оновлюється з кожним продажем" aria-label="Збільшити: Виторг за сьогодні оновлюється з кожним продажем"><img src="../assets/media/uk/02_live_revenue-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Виторг за сьогодні оновлюється з кожним продажем"></button><p>Виторг за сьогодні оновлюється з кожним продажем</p></li><li><button class="shot" type="button" data-full="../assets/media/uk/03_peak_hours.webp" data-caption="Пікові години: графік і текст" aria-label="Збільшити: Пікові години: графік і текст"><img src="../assets/media/uk/03_peak_hours-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Пікові години: графік і текст"></button><p>Пікові години: графік і текст</p></li><li><button class="shot" type="button" data-full="../assets/media/uk/04_compare_points.webp" data-caption="Порівняння точок: виторг і середній чек" aria-label="Збільшити: Порівняння точок: виторг і середній чек"><img src="../assets/media/uk/04_compare_points-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Порівняння точок: виторг і середній чек"></button><p>Порівняння точок: виторг і середній чек</p></li><li><button class="shot" type="button" data-full="../assets/media/uk/05_excel.webp" data-caption="Будь-який звіт у .xlsx з нативним графіком" aria-label="Збільшити: Будь-який звіт у .xlsx з нативним графіком"><img src="../assets/media/uk/05_excel-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Будь-який звіт у .xlsx з нативним графіком"></button><p>Будь-який звіт у .xlsx з нативним графіком</p></li><li><button class="shot" type="button" data-full="../assets/media/uk/06_alerts.webp" data-caption="Сповіщення: мало товару, падіння виторгу, немає продажів" aria-label="Збільшити: Сповіщення: мало товару, падіння виторгу, немає продажів"><img src="../assets/media/uk/06_alerts-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Сповіщення: мало товару, падіння виторгу, немає продажів"></button><p>Сповіщення: мало товару, падіння виторгу, немає продажів</p></li><li><button class="shot" type="button" data-full="../assets/media/uk/07_manager_view.webp" data-caption="Менеджер бачить лише свою кав’ярню" aria-label="Збільшити: Менеджер бачить лише свою кав’ярню"><img src="../assets/media/uk/07_manager_view-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Менеджер бачить лише свою кав’ярню"></button><p>Менеджер бачить лише свою кав’ярню</p></li><li><button class="shot" type="button" data-full="../assets/media/uk/08_daily_report.webp" data-caption="Ранковий звіт о 09:00 за часом бізнесу" aria-label="Збільшити: Ранковий звіт о 09:00 за часом бізнесу"><img src="../assets/media/uk/08_daily_report-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Ранковий звіт о 09:00 за часом бізнесу"></button><p>Ранковий звіт о 09:00 за часом бізнесу</p></li></ul>
+    </div>
+  </section>
+
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <h2 id="demo-title"><span class="num">▶</span>Демо-ролик</h2>
+      <p class="lead narrow">41 секунда: бот очима власника. Анімацію зроблено за записом екрана робочого бота.</p>
+      <div class="player">
+        <video controls controlslist="nodownload noplaybackrate" disablepictureinpicture preload="none" playsinline poster="../assets/media/uk/poster.webp" width="1920" height="1080" aria-label="Демо-ролик бота Bean &amp; Brew, 16:9">
+          <source src="../assets/media/uk/promo-16x9.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="architecture" aria-labelledby="arch-title">
+    <div class="wrap">
+      <h2 id="arch-title"><span class="num">3</span>Архітектура</h2>
+      <p class="lead narrow">Telegram — лише адаптер. Звіти, правила доступу й сповіщення живуть у ядрі, тому адаптер для іншого месенджера (наприклад, MAX) додається без переписування логіки.</p>
+      <div class="arch">
+        <div class="arch__col"><div class="node node--tg"><strong>Telegram</strong><span>власник і менеджери</span></div></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="arch__col"><div class="node "><strong>Адаптер Telegram</strong><span>aiogram 3: меню, кнопки, перевірка доступу на кожну подію</span></div><div class="node "><strong>Планувальник</strong><span>APScheduler: звіти о 09:00, перевірка правил кожні 15 хв</span></div><div class="node node--next"><strong>Інший месенджер</strong><span>новий адаптер, те саме ядро</span></div></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="arch__col"><div class="node node--core"><strong>Ядро</strong>
+          <em>без імпортів Telegram</em><ul><li>звіти</li><li>доступ і ролі</li><li>сповіщення</li><li>графіки</li><li>вивантаження в Excel</li><li>переклади</li></ul></div></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="arch__col"><div class="node node--db"><strong>PostgreSQL</strong><span>5 таблиць із даними + налаштування, користувачі й журнал сповіщень. Бот під’єднується під роллю з мінімальними правами.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="database" aria-labelledby="db-title">
+    <div class="wrap">
+      <h2 id="db-title"><span class="num">4</span>База даних і швидкість запитів</h2>
+      <p class="lead narrow">Пів року продажів трьох кав’ярень згенеровано скриптом: ранкові й обідні піки, тихі вихідні біля університету, сезонність і залишки, узгоджені з продажами. З тим самим seed дані завжди однакові.</p>
+      <dl class="facts facts--wide"><div><dt>290 633</dt><dd>рядки чеків</dd></div><div><dt>184 111</dt><dd>чеків</dd></div><div><dt>34</dt><dd>товари 3 мовами</dd></div><div><dt>6</dt><dd>місяців історії</dd></div></dl>
+      <div class="bench">
+        <div class="card">
+          <h3>EXPLAIN ANALYZE до і після індексів</h3>
+          <p class="muted">мс, медіана 7 запусків, PostgreSQL 18</p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Запит</th><th scope="col">До</th><th scope="col">Після</th><th scope="col">Швидше</th></tr></thead><tbody><tr><th scope="row">Виторг за вчора, 1 точка (ранковий звіт менеджера)</th><td>23,5</td><td>0,51</td><td><strong>×46</strong></td></tr><tr><th scope="row">Середній чек за вчора, 1 точка</th><td>23,1</td><td>0,51</td><td><strong>×45</strong></td></tr><tr><th scope="row">Продажі по годинах за 7 днів, 1 точка</th><td>26,1</td><td>3,73</td><td><strong>×7</strong></td></tr><tr><th scope="row">Виторг за вчора, усі точки (ранковий звіт власника)</th><td>21,7</td><td>4,29</td><td><strong>×5</strong></td></tr><tr><th scope="row">Залишки з продажами за 7 днів, усі точки</th><td>19,7</td><td>4,45</td><td><strong>×4</strong></td></tr><tr><th scope="row">Останній продаж сьогодні, 1 точка (сповіщення «немає продажів»)</th><td>17,2</td><td>0,01</td><td><strong>×1 909</strong></td></tr></tbody></table></div>
+        </div>
+        <ul class="notes"><li>Ранковий звіт по одній точці тепер читає 16 сторінок даних замість 2 768: відповідь береться просто з індексу (index-only scan).</li><li>Порівняння точок за цілий місяць майже не прискорилося (163 → 153 мс). Запит однаково читає більшу частину таблиці, індекс тут не допомагає, і для звіту раз на місяць це нормально.</li><li>Поширена помилка: фільтр (sold_at AT TIME ZONE tz)::date = день виконується 28,8 мс навіть з індексом. Той самий фільтр, записаний як діапазон часу, — 0,51 мс.</li></ul>
+      </div>
+      <h3 class="sub">Індекси</h3>
+      <pre class="code"><code>CREATE INDEX sales_point_sold_at_idx ON sales (point_id, sold_at)
+    INCLUDE (product_id, qty, unit_price, receipt_id);
+CREATE INDEX sales_sold_at_idx    ON sales (sold_at);
+CREATE INDEX sales_product_id_idx ON sales (product_id, sold_at);</code></pre>
+    </div>
+  </section>
+
+  <section class="section" id="security" aria-labelledby="sec-title">
+    <div class="wrap split">
+      <h2 id="sec-title"><span class="num">5</span>Безпека</h2>
+      <ul class="checks checks--lock"><li>Бот працює під окремою роллю бази: лише читання даних і запис у таблиці користувачів та журналу сповіщень.</li><li>Усі запити параметризовані. Довільний SQL із чату не виконується в жодному вигляді.</li><li>Доступ перевіряється на кожне повідомлення й натискання кнопки. Стороння людина бачить лише «немає доступу» і свій Telegram ID, щоб передати його власнику.</li><li>Токен і паролі зберігаються в .env і не потрапляють у логи.</li></ul>
+    </div>
+  </section>
+
+  <section class="section" id="result" aria-labelledby="result-title">
+    <div class="wrap">
+      <h2 id="result-title"><span class="num">6</span>Результат</h2>
+      <p class="lead narrow">Власник отримує цифри зранку, не відкриваючи ноутбук, менеджери бачать лише свою кав’ярню, а про проблеми бот повідомляє протягом 15 хвилин.</p>
+      <dl class="stats"><div class="stat"><dt>1 натискання</dt><dd>від меню до будь-якого звіту</dd></div><div class="stat"><dt>0,5 мс</dt><dd>ключовий запит ранкового звіту (було 23,5 мс)</dd></div><div class="stat"><dt>209</dt><dd>автотестів (pytest) на окремій тестовій базі</dd></div><div class="stat"><dt>0</dt><dd>повторних сповіщень: кожне надходить раз на день або доки залишок не відновиться</dd></div></dl>
+      <h3 class="sub">Стек</h3>
+      <ul class="chips"><li>Python 3.12</li><li>aiogram 3</li><li>PostgreSQL 18</li><li>asyncpg</li><li>APScheduler</li><li>matplotlib</li><li>openpyxl</li><li>pytest</li><li>Telegram Bot API</li></ul>
+      <div class="order">
+        <div><h3>Потрібен такий бот для вашого бізнесу?</h3><p>Звіти, сповіщення й вивантаження в Excel поверх вашої бази — просто в Telegram.</p></div>
+        <a class="btn btn--primary" href="https://www.upwork.com/freelancers/~0134814cbc7f4d87c8" target="_blank" rel="noopener">Зв’язатися для замовлення ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__row">
+    <p>Демо-проєкт для портфоліо. Bean &amp; Brew, його кав’ярні та продажі вигадані, дані згенеровано скриптом.</p>
+    <nav class="langs" aria-label="Мова сторінки"><a href="../en/" hreflang="en" lang="en" data-lang="en">EN</a><a href="../uk/" hreflang="uk" lang="uk" aria-current="page" data-lang="uk">UK</a><a href="../ru/" hreflang="ru" lang="ru" data-lang="ru">RU</a></nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Екрани">
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-btn lb-close" type="button" data-lb="close" aria-label="Закрити">×</button>
+  <button class="lb-btn lb-prev" type="button" data-lb="prev" aria-label="Попередній екран">‹</button>
+  <button class="lb-btn lb-next" type="button" data-lb="next" aria-label="Наступний екран">›</button>
+</dialog>
+</body>
+</html>
