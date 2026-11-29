@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean &amp; Brew — Telegram bot for SQL reports · Case study</title>
+<meta name="description" content="Case study: a Telegram bot on top of PostgreSQL for a chain of coffee shops. Six reports with charts and Excel, scheduled reports, smart alerts, owner and manager roles, three languages.">
+<link rel="canonical" href="https://kislxta.github.io/bean-brew-telegram-bot/en/">
+<link rel="alternate" hreflang="en" href="https://kislxta.github.io/bean-brew-telegram-bot/en/">
+<link rel="alternate" hreflang="uk" href="https://kislxta.github.io/bean-brew-telegram-bot/uk/">
+<link rel="alternate" hreflang="ru" href="https://kislxta.github.io/bean-brew-telegram-bot/ru/">
+<link rel="alternate" hreflang="x-default" href="https://kislxta.github.io/bean-brew-telegram-bot/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bean &amp; Brew — Telegram bot for SQL reports · Case study">
+<meta property="og:description" content="Case study: a Telegram bot on top of PostgreSQL for a chain of coffee shops. Six reports with charts and Excel, scheduled reports, smart alerts, owner and manager roles, three languages.">
+<meta property="og:url" content="https://kislxta.github.io/bean-brew-telegram-bot/en/">
+<meta property="og:image" content="https://kislxta.github.io/bean-brew-telegram-bot/assets/media/en/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EAF3FC">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/main.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<header class="header">
+  <div class="wrap header__row">
+    <a class="logo" href="./" aria-label="Bean &amp; Brew">
+      <img src="../assets/favicon.svg" width="36" height="36" alt="">
+      <span>Bean <i>&amp;</i> Brew</span>
+    </a>
+    <nav class="nav"><ul><li><a href="#task">Task</a></li><li><a href="#solution">Solution</a></li><li><a href="#demo">Demo</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#database">Database</a></li><li><a href="#result">Result</a></li></ul></nav>
+    <nav class="langs" aria-label="Page language"><a href="../en/" hreflang="en" lang="en" aria-current="page" data-lang="en">EN</a><a href="../uk/" hreflang="uk" lang="uk" data-lang="uk">UK</a><a href="../ru/" hreflang="ru" lang="ru" data-lang="ru">RU</a></nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Case study · Python · PostgreSQL · Telegram</p>
+        <h1>Sales reports for a coffee chain, right in Telegram</h1>
+        <p class="lead">A bot on top of PostgreSQL. The owner sees revenue, top products and stock in one tap, gets a report every morning and an alert when something goes wrong. Managers see only their own coffee shop.</p>
+        <div class="cta">
+          <a class="btn btn--primary" href="#demo">▶ Watch the demo</a>
+          <a class="btn btn--ghost" href="#architecture">How it works</a>
+          <a class="btn btn--contact" href="https://www.upwork.com/freelancers/~0134814cbc7f4d87c8" target="_blank" rel="noopener">Contact me to order ↗</a>
+        </div>
+        <dl class="facts"><div><dt>6</dt><dd>reports in one tap</dd></div><div><dt>3</dt><dd>alert rules</dd></div><div><dt>×46</dt><dd>faster key query</dd></div><div><dt>3</dt><dd>languages: EN, UK, RU</dd></div></dl>
+      </div>
+      <figure class="hero__media">
+        <div class="device">
+          <video class="hero__video" src="../assets/media/en/hero-loop.mp4" poster="../assets/media/en/hero-poster.webp" width="720" height="900"
+            autoplay muted loop playsinline preload="metadata" aria-label="Short loop from the demo video: the menu, live revenue and peak hours"></video>
+        </div>
+        <figcaption class="badge">Demo project: the coffee chain and its data are fictional</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="task" aria-labelledby="task-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="task-title"><span class="num">1</span>Task</h2>
+        <p class="lead">Bean &amp; Brew is a chain of three coffee shops in one city. All sales and stock are in a PostgreSQL database, but to see the numbers someone had to write SQL or export tables by hand.</p>
+      </div>
+      <ul class="checks"><li>See revenue, top products, average check and peak hours without SQL or a laptop.</li><li>Get yesterday’s results every morning and a weekly summary on Mondays.</li><li>Learn about problems right away: an item running out, revenue falling, a coffee shop with no sales.</li><li>Give each manager access to their own coffee shop only.</li><li>Keep the database safe: no arbitrary queries from the chat.</li><li>Work in English, Ukrainian and Russian.</li></ul>
+    </div>
+  </section>
+
+  <section class="section" id="solution" aria-labelledby="solution-title">
+    <div class="wrap">
+      <h2 id="solution-title"><span class="num">2</span>Solution</h2>
+      <p class="lead narrow">A Telegram bot in Python. The business logic lives in a separate core that knows nothing about Telegram, so the same reports can later be connected to another messenger.</p>
+      <div class="features"><article class="feature"><span class="feature__icon" aria-hidden="true">📊</span><h3>6 reports</h3><p>Revenue for a day, week or month, top-10 products, average check, sales by hour, point comparison and stock. Periods are counted in the business time zone.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">📈</span><h3>Charts and Excel</h3><p>Sales by hour and point comparison come with a chart. Any report downloads as .xlsx with a formatted table and a native Excel chart.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">⏰</span><h3>Scheduled reports</h3><p>Every day at 09:00, yesterday’s results; on Mondays, last week with a chart. The time and time zone come from the business settings.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">🔔</span><h3>Smart alerts</h3><p>Stock below minimum, revenue 30% below normal for this hour and weekday, two hours without a sale. Checked every 15 minutes and never repeated.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">🔐</span><h3>Roles and access</h3><p>Whitelist only. The owner sees every coffee shop and manages users with /users; a manager sees only their own. The filter works in the core, not just in the buttons.</p></article><article class="feature"><span class="feature__icon" aria-hidden="true">🌍</span><h3>Three languages</h3><p>English, Ukrainian and Russian. The language comes from Telegram settings and can be changed with /lang. Product names and number formats follow it.</p></article></div>
+      <h3 class="sub">Screens</h3>
+      <p class="muted">Scenes from the demo video. Click a screen to enlarge it.</p>
+      <ul class="shots"><li><button class="shot" type="button" data-full="../assets/media/en/01_menu.webp" data-caption="Main menu: every report in two taps" aria-label="Enlarge: Main menu: every report in two taps"><img src="../assets/media/en/01_menu-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Main menu: every report in two taps"></button><p>Main menu: every report in two taps</p></li><li><button class="shot" type="button" data-full="../assets/media/en/02_live_revenue.webp" data-caption="Today’s revenue, updated with every sale" aria-label="Enlarge: Today’s revenue, updated with every sale"><img src="../assets/media/en/02_live_revenue-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Today’s revenue, updated with every sale"></button><p>Today’s revenue, updated with every sale</p></li><li><button class="shot" type="button" data-full="../assets/media/en/03_peak_hours.webp" data-caption="Peak hours: a chart and a text summary" aria-label="Enlarge: Peak hours: a chart and a text summary"><img src="../assets/media/en/03_peak_hours-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Peak hours: a chart and a text summary"></button><p>Peak hours: a chart and a text summary</p></li><li><button class="shot" type="button" data-full="../assets/media/en/04_compare_points.webp" data-caption="Point comparison: revenue and average check" aria-label="Enlarge: Point comparison: revenue and average check"><img src="../assets/media/en/04_compare_points-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Point comparison: revenue and average check"></button><p>Point comparison: revenue and average check</p></li><li><button class="shot" type="button" data-full="../assets/media/en/05_excel.webp" data-caption="Any report as .xlsx with a native chart" aria-label="Enlarge: Any report as .xlsx with a native chart"><img src="../assets/media/en/05_excel-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Any report as .xlsx with a native chart"></button><p>Any report as .xlsx with a native chart</p></li><li><button class="shot" type="button" data-full="../assets/media/en/06_alerts.webp" data-caption="Alerts: low stock, revenue drop, no sales" aria-label="Enlarge: Alerts: low stock, revenue drop, no sales"><img src="../assets/media/en/06_alerts-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Alerts: low stock, revenue drop, no sales"></button><p>Alerts: low stock, revenue drop, no sales</p></li><li><button class="shot" type="button" data-full="../assets/media/en/07_manager_view.webp" data-caption="A manager sees only their own coffee shop" aria-label="Enlarge: A manager sees only their own coffee shop"><img src="../assets/media/en/07_manager_view-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="A manager sees only their own coffee shop"></button><p>A manager sees only their own coffee shop</p></li><li><button class="shot" type="button" data-full="../assets/media/en/08_daily_report.webp" data-caption="Morning report at 09:00, business time" aria-label="Enlarge: Morning report at 09:00, business time"><img src="../assets/media/en/08_daily_report-800.webp" width="800" height="450" loading="lazy" decoding="async" alt="Morning report at 09:00, business time"></button><p>Morning report at 09:00, business time</p></li></ul>
+    </div>
+  </section>
+
+  <section class="section" id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <h2 id="demo-title"><span class="num">▶</span>Demo video</h2>
+      <p class="lead narrow">41 seconds: the bot as the owner sees it. The animation is based on a screencast of the working bot.</p>
+      <div class="player">
+        <video controls controlslist="nodownload noplaybackrate" disablepictureinpicture preload="none" playsinline poster="../assets/media/en/poster.webp" width="1920" height="1080" aria-label="Demo video of the Bean &amp; Brew bot, 16:9">
+          <source src="../assets/media/en/promo-16x9.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="architecture" aria-labelledby="arch-title">
+    <div class="wrap">
+      <h2 id="arch-title"><span class="num">3</span>Architecture</h2>
+      <p class="lead narrow">Telegram is only an adapter. Reports, access rules and alerts live in the core, so an adapter for another messenger (for example, MAX) can be added without rewriting the logic.</p>
+      <div class="arch">
+        <div class="arch__col"><div class="node node--tg"><strong>Telegram</strong><span>owner and managers</span></div></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="arch__col"><div class="node "><strong>Telegram adapter</strong><span>aiogram 3: menus, buttons, access check on every update</span></div><div class="node "><strong>Scheduler</strong><span>APScheduler: 09:00 reports, alerts every 15 min</span></div><div class="node node--next"><strong>Another messenger</strong><span>a new adapter, same core</span></div></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="arch__col"><div class="node node--core"><strong>Core</strong>
+          <em>no Telegram imports</em><ul><li>reports</li><li>access and roles</li><li>alerts</li><li>charts</li><li>Excel export</li><li>translations</li></ul></div></div>
+        <div class="arrow" aria-hidden="true"></div>
+        <div class="arch__col"><div class="node node--db"><strong>PostgreSQL</strong><span>5 data tables + settings, users and alert log. The bot connects under a role with minimal rights.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="database" aria-labelledby="db-title">
+    <div class="wrap">
+      <h2 id="db-title"><span class="num">4</span>Database and query speed</h2>
+      <p class="lead narrow">Six months of sales for three coffee shops are generated by a script: morning and lunch peaks, quiet weekends near the university, seasonality, and stock that matches sales. The same seed always gives the same data.</p>
+      <dl class="facts facts--wide"><div><dt>290,633</dt><dd>receipt lines</dd></div><div><dt>184,111</dt><dd>receipts</dd></div><div><dt>34</dt><dd>products in 3 languages</dd></div><div><dt>6</dt><dd>months of history</dd></div></dl>
+      <div class="bench">
+        <div class="card">
+          <h3>EXPLAIN ANALYZE before and after indexes</h3>
+          <p class="muted">ms, median of 7 runs, PostgreSQL 18</p>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Query</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Faster</th></tr></thead><tbody><tr><th scope="row">Revenue for yesterday, 1 coffee shop (manager’s morning report)</th><td>23.5</td><td>0.51</td><td><strong>×46</strong></td></tr><tr><th scope="row">Average check for yesterday, 1 coffee shop</th><td>23.1</td><td>0.51</td><td><strong>×45</strong></td></tr><tr><th scope="row">Sales by hour for 7 days, 1 coffee shop</th><td>26.1</td><td>3.73</td><td><strong>×7</strong></td></tr><tr><th scope="row">Revenue for yesterday, all coffee shops (owner’s morning report)</th><td>21.7</td><td>4.29</td><td><strong>×5</strong></td></tr><tr><th scope="row">Stock with sales for 7 days, all coffee shops</th><td>19.7</td><td>4.45</td><td><strong>×4</strong></td></tr><tr><th scope="row">Last sale today, 1 coffee shop (“no sales” alert)</th><td>17.2</td><td>0.01</td><td><strong>×1,909</strong></td></tr></tbody></table></div>
+        </div>
+        <ul class="notes"><li>The morning report for one coffee shop now reads 16 data pages instead of 2,768: it is answered from the index alone (index-only scan).</li><li>Comparing points for a whole month barely changes (163 → 153 ms). It reads most of the table anyway, so an index cannot help, and for a report sent once that is fine.</li><li>A common mistake: filtering by (sold_at AT TIME ZONE tz)::date takes 28.8 ms even with the index. The same filter written as a time range takes 0.51 ms.</li></ul>
+      </div>
+      <h3 class="sub">Indexes</h3>
+      <pre class="code"><code>CREATE INDEX sales_point_sold_at_idx ON sales (point_id, sold_at)
+    INCLUDE (product_id, qty, unit_price, receipt_id);
+CREATE INDEX sales_sold_at_idx    ON sales (sold_at);
+CREATE INDEX sales_product_id_idx ON sales (product_id, sold_at);</code></pre>
+    </div>
+  </section>
+
+  <section class="section" id="security" aria-labelledby="sec-title">
+    <div class="wrap split">
+      <h2 id="sec-title"><span class="num">5</span>Security</h2>
+      <ul class="checks checks--lock"><li>The bot works under its own database role: it can only read the data and write to the users and alert log tables.</li><li>Every query is parameterized. Arbitrary SQL from the chat is never executed.</li><li>Access is checked on every message and button press. A stranger sees only “no access” and their Telegram ID to send to the owner.</li><li>The token and passwords are kept in .env and never appear in logs.</li></ul>
+    </div>
+  </section>
+
+  <section class="section" id="result" aria-labelledby="result-title">
+    <div class="wrap">
+      <h2 id="result-title"><span class="num">6</span>Result</h2>
+      <p class="lead narrow">The owner gets the numbers in the morning without opening a laptop, managers see only their own coffee shop, and problems are reported within 15 minutes.</p>
+      <dl class="stats"><div class="stat"><dt>1 tap</dt><dd>from the menu to any report</dd></div><div class="stat"><dt>0.5 ms</dt><dd>key query of the morning report (was 23.5 ms)</dd></div><div class="stat"><dt>209</dt><dd>automated tests (pytest) on a separate test database</dd></div><div class="stat"><dt>0</dt><dd>repeated alerts: each one comes once per day or until stock is back</dd></div></dl>
+      <h3 class="sub">Stack</h3>
+      <ul class="chips"><li>Python 3.12</li><li>aiogram 3</li><li>PostgreSQL 18</li><li>asyncpg</li><li>APScheduler</li><li>matplotlib</li><li>openpyxl</li><li>pytest</li><li>Telegram Bot API</li></ul>
+      <div class="order">
+        <div><h3>Need a bot like this for your business?</h3><p>Reports, alerts and Excel exports on top of your database, right in Telegram.</p></div>
+        <a class="btn btn--primary" href="https://www.upwork.com/freelancers/~0134814cbc7f4d87c8" target="_blank" rel="noopener">Contact me to order ↗</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__row">
+    <p>Demo project for a portfolio. Bean &amp; Brew, its coffee shops and sales are fictional; the data is generated by a script.</p>
+    <nav class="langs" aria-label="Page language"><a href="../en/" hreflang="en" lang="en" aria-current="page" data-lang="en">EN</a><a href="../uk/" hreflang="uk" lang="uk" data-lang="uk">UK</a><a href="../ru/" hreflang="ru" lang="ru" data-lang="ru">RU</a></nav>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Screens">
+  <figure><img alt=""><figcaption></figcaption></figure>
+  <button class="lb-btn lb-close" type="button" data-lb="close" aria-label="Close">×</button>
+  <button class="lb-btn lb-prev" type="button" data-lb="prev" aria-label="Previous screen">‹</button>
+  <button class="lb-btn lb-next" type="button" data-lb="next" aria-label="Next screen">›</button>
+</dialog>
+</body>
+</html>
